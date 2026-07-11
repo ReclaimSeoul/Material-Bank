@@ -86,7 +86,7 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         '<table width="100%">',
         "  <thead>",
         "    <tr>",
-        *(f'      <th{(" width=\"30%\"" if column == "Notes" else "")}>{html.escape(column)}</th>' for column in columns),
+        *(f'      <th{(" width=\"45%\"" if column == "Notes" else "")}>{html.escape(column)}</th>' for column in columns),
         "    </tr>",
         "  </thead>",
         "  <tbody>",
@@ -114,7 +114,12 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
             data_links,
             html_value(data.get("notes")),
         ]
-        lines.extend(["    <tr>", *(f"      <td>{value}</td>" for value in values), "    </tr>"])
+        lines.extend([
+            "    <tr>",
+            *(f'      <td{(" width=\"45%\"" if index == len(values) - 1 else "")}>{value}</td>'
+              for index, value in enumerate(values)),
+            "    </tr>",
+        ])
     lines.extend(["  </tbody>", "</table>"])
     return "\n".join(lines).rstrip() + "\n"
 

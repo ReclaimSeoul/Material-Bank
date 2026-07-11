@@ -20,7 +20,7 @@
       <th>Weight</th>
       <th>Geometry</th>
       <th>Data</th>
-      <th width="30%">Notes</th>
+      <th width="45%">Notes</th>
     </tr>
   </thead>
   <tbody>
@@ -35,7 +35,7 @@
       <td>0.25</td>
       <td><a href="BOTTLE_001_VIO/geometry.3dm">geometry.3dm</a></td>
       <td><a href="BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg">PXL_20260615_082808730.jpg</a></td>
-      <td>A small crack in the middle</td>
+      <td width="45%">A small crack in the middle</td>
     </tr>
   </tbody>
 </table>
