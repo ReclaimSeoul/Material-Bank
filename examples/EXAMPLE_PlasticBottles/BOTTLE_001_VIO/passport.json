@@ -1,0 +1,23 @@
+{
+  "notes": "A small crack in the middle", 
+  "material_type": "plastic", 
+  "material_group": "EXAMPLE_PlasticBottles", 
+  "damaged": false, 
+  "component_id": "BOTTLE_001_VIO", 
+  "data": {
+    "items": [
+      "PXL_20260615_082808730.jpg"
+    ], 
+    "folder": "data"
+  }, 
+  "geometry": {
+    "file": "geometry.3dm", 
+    "dimensions": {
+      "y": 70.043999999999983, 
+      "x": 244.59999999999999, 
+      "z": 70.043999999999983
+    }, 
+    "weight": 0.25
+  }, 
+  "source": "Vienna, Austria"
+}
