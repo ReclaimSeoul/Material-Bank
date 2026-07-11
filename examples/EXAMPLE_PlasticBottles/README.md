@@ -7,6 +7,35 @@
 
 ## Elements
 
-| Element | Material type | Source | Damaged | Dimension x | Dimension y | Dimension z | Weight | Notes | Geometry | Data |
-| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| BOTTLE_001_VIO | plastic | Vienna, Austria | No | 244.6 | 70.044 | 70.044 | 0.25 | A small crack in the middle | [geometry.3dm](BOTTLE_001_VIO/geometry.3dm) | [PXL_20260615_082808730.jpg](BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th>Element</th>
+      <th>Material type</th>
+      <th>Source</th>
+      <th>Damaged</th>
+      <th>Dimension x</th>
+      <th>Dimension y</th>
+      <th>Dimension z</th>
+      <th>Weight</th>
+      <th>Geometry</th>
+      <th>Data</th>
+      <th width="30%">Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>BOTTLE_001_VIO</td>
+      <td>plastic</td>
+      <td>Vienna, Austria</td>
+      <td>No</td>
+      <td>244.6</td>
+      <td>70.044</td>
+      <td>70.044</td>
+      <td>0.25</td>
+      <td><a href="BOTTLE_001_VIO/geometry.3dm">geometry.3dm</a></td>
+      <td><a href="BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg">PXL_20260615_082808730.jpg</a></td>
+      <td>A small crack in the middle</td>
+    </tr>
+  </tbody>
+</table>

@@ -45,10 +45,10 @@ jobs:
         if: github.event_name == 'pull_request'
         shell: bash
         run: |
-          if [[ -n "$(git status --porcelain -- inventory examples)" ]]; then
+          if [[ -n "$(git status --porcelain -- README.md inventory examples)" ]]; then
             echo "Catalog README files are out of date."
-            git status --short -- inventory examples
-            git diff -- inventory examples
+            git status --short -- README.md inventory examples
+            git diff -- README.md inventory examples
             exit 1
           fi
 
@@ -56,13 +56,13 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
-          if [[ -z "$(git status --porcelain -- inventory examples)" ]]; then
+          if [[ -z "$(git status --porcelain -- README.md inventory examples)" ]]; then
             echo "Catalog is already up to date."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- inventory examples
+          git add -A -- README.md inventory examples
           git commit -m "chore: rebuild material catalog"
           git push
