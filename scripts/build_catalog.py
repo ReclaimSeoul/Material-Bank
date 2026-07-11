@@ -69,7 +69,10 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         and isinstance(data["geometry"].get("dimensions"), dict)
         for axis in data["geometry"]["dimensions"]
     })
-    columns = ["Element", "Material type", "Source", "Damaged", "Dimensions", "Weight", "Files", "Notes"]
+    columns = [
+        "Element", "Material type", "Source", "Damaged", "Dimensions",
+        "Weight", "Preview", "Files", "Notes",
+    ]
     lines = [
         f"# {group.name}",
         "",
@@ -95,6 +98,7 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         dimensions = geometry.get("dimensions") if isinstance(geometry.get("dimensions"), dict) else {}
         data_block = data.get("data") if isinstance(data.get("data"), dict) else {}
         data_folder = element / str(data_block.get("folder", "data"))
+        data_items = data_block.get("items", [])
         geometry_file = geometry.get("file")
         file_links = []
         if geometry_file:
@@ -103,18 +107,32 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
             ))
         file_links.extend(
             html_link(data_folder / str(item), group, f"Data {index}", title=str(item))
-            for index, item in enumerate(data_block.get("items", []), start=1)
+            for index, item in enumerate(data_items, start=1)
         )
-        dimensions_text = "; ".join(
-            f"{axis}: {markdown(dimensions.get(axis))}" for axis in dimension_axes
+        preview_item = next(
+            (item for item in data_items if Path(str(item)).suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp"}),
+            None,
+        )
+        if preview_item is not None:
+            preview_path = quote((data_folder / str(preview_item)).relative_to(group).as_posix(), safe="/")
+            preview = (
+                f'<a href="{html.escape(preview_path, quote=True)}">'
+                f'<img src="{html.escape(preview_path, quote=True)}" alt="{html.escape(component_id, quote=True)}" width="48">'
+                "</a>"
+            )
+        else:
+            preview = "—"
+        dimensions_text = "<br>".join(
+            f"{html.escape(axis)}: {html_value(dimensions.get(axis))}" for axis in dimension_axes
         ) or "—"
         values = [
             html_value(component_id),
             html_value(data.get("material_type")),
             html_value(data.get("source")),
             html_value(data.get("damaged")),
-            html.escape(dimensions_text),
+            dimensions_text,
             html_value(geometry.get("weight")),
+            preview,
             ", ".join(file_links) or "—",
             html_value(data.get("notes")),
         ]
