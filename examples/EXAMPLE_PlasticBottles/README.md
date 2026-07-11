@@ -7,19 +7,6 @@
 
 ## Elements
 
-### BOTTLE_001_VIO
-
-![BOTTLE_001_VIO](BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg)
-
-| Property | Value |
-| --- | --- |
-| Material type | plastic |
-| Source | Vienna, Austria |
-| Damaged | No |
-| Dimension x | 244.6 |
-| Dimension y | 70.044 |
-| Dimension z | 70.044 |
-| Weight | 0.25 |
-| Notes | A small crack in the middle |
-| Geometry | [geometry.3dm](BOTTLE_001_VIO/geometry.3dm) |
-| Data | [PXL_20260615_082808730.jpg](BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg) |
+| Element | Material type | Source | Damaged | Dimension x | Dimension y | Dimension z | Weight | Notes | Geometry | Data |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| BOTTLE_001_VIO | plastic | Vienna, Austria | No | 244.6 | 70.044 | 70.044 | 0.25 | A small crack in the middle | [geometry.3dm](BOTTLE_001_VIO/geometry.3dm) | [PXL_20260615_082808730.jpg](BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg) |

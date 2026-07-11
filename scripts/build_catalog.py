@@ -49,6 +49,18 @@ def load_passports(root: Path) -> list[tuple[Path, dict[str, Any]]]:
 
 def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str:
     material_types = sorted({str(data.get("material_type")) for _, data in records if data.get("material_type")})
+    dimension_axes = sorted({
+        str(axis)
+        for _, data in records
+        if isinstance(data.get("geometry"), dict)
+        and isinstance(data["geometry"].get("dimensions"), dict)
+        for axis in data["geometry"]["dimensions"]
+    })
+    columns = [
+        "Element", "Material type", "Source", "Damaged",
+        *(f"Dimension {axis}" for axis in dimension_axes),
+        "Weight", "Notes", "Geometry", "Data",
+    ]
     lines = [
         f"# {group.name}",
         "",
@@ -59,47 +71,33 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         "",
         "## Elements",
         "",
+        "| " + " | ".join(columns) + " |",
+        "| " + " | ".join("---:" if column.startswith("Dimension ") or column == "Weight" else "---" for column in columns) + " |",
     ]
     for passport, data in records:
         element = passport.parent
         component_id = str(data.get("component_id") or element.name)
         geometry = data.get("geometry") if isinstance(data.get("geometry"), dict) else {}
         dimensions = geometry.get("dimensions") if isinstance(geometry.get("dimensions"), dict) else {}
-        lines.extend([f"### {component_id}", ""])
-
-        image_paths: list[Path] = []
         data_block = data.get("data") if isinstance(data.get("data"), dict) else {}
         data_folder = element / str(data_block.get("folder", "data"))
-        for item in data_block.get("items", []):
-            candidate = data_folder / str(item)
-            if candidate.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
-                image_paths.append(candidate)
-        if image_paths:
-            lines.extend([f"![{markdown(component_id)}]({quote(image_paths[0].relative_to(group).as_posix(), safe='/')})", ""])
-
-        fields: list[tuple[str, Any]] = [
-            ("Material type", data.get("material_type")),
-            ("Source", data.get("source")),
-            ("Damaged", data.get("damaged")),
-        ]
-        fields.extend((f"Dimension {axis}", value) for axis, value in sorted(dimensions.items()))
-        fields.extend([
-            ("Weight", geometry.get("weight")),
-            ("Notes", data.get("notes")),
-        ])
         geometry_file = geometry.get("file")
-        if geometry_file:
-            fields.append(("Geometry", link(element / str(geometry_file), group, str(geometry_file))))
-        if data_block.get("items"):
-            files = [link(data_folder / str(item), group, str(item)) for item in data_block["items"]]
-            fields.append(("Data", ", ".join(files)))
-
-        lines.extend(["| Property | Value |", "| --- | --- |"]) 
-        for name, value in fields:
-            # Link values are already Markdown and must not be escaped again.
-            rendered = value if name in {"Geometry", "Data"} else markdown(value)
-            lines.append(f"| {name} | {rendered} |")
-        lines.append("")
+        geometry_link = link(element / str(geometry_file), group, str(geometry_file)) if geometry_file else "—"
+        data_links = ", ".join(
+            link(data_folder / str(item), group, str(item)) for item in data_block.get("items", [])
+        ) or "—"
+        values = [
+            markdown(component_id),
+            markdown(data.get("material_type")),
+            markdown(data.get("source")),
+            markdown(data.get("damaged")),
+            *(markdown(dimensions.get(axis)) for axis in dimension_axes),
+            markdown(geometry.get("weight")),
+            markdown(data.get("notes")),
+            geometry_link,
+            data_links,
+        ]
+        lines.append("| " + " | ".join(values) + " |")
     return "\n".join(lines).rstrip() + "\n"
 
 
