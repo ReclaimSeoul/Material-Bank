@@ -1,0 +1,68 @@
+name: Build material catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "inventory/**/passport.json"
+      - "examples/**/passport.json"
+      - "scripts/build_catalog.py"
+      - ".github/workflows/build-catalog.yml"
+  pull_request:
+    paths:
+      - "inventory/**/passport.json"
+      - "examples/**/passport.json"
+      - "scripts/build_catalog.py"
+      - ".github/workflows/build-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build catalogs
+        run: |
+          python scripts/build_catalog.py inventory
+          python scripts/build_catalog.py examples
+
+      - name: Check catalog on pull requests
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          if [[ -n "$(git status --porcelain -- inventory examples)" ]]; then
+            echo "Catalog README files are out of date."
+            git status --short -- inventory examples
+            git diff -- inventory examples
+            exit 1
+          fi
+
+      - name: Commit generated catalog
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [[ -z "$(git status --porcelain -- inventory examples)" ]]; then
+            echo "Catalog is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- inventory examples
+          git commit -m "chore: rebuild material catalog"
+          git push
