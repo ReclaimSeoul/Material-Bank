@@ -41,9 +41,10 @@ def html_value(value: Any) -> str:
     return html.escape(rendered).replace("&lt;br&gt;", "<br>")
 
 
-def html_link(path: Path, base: Path, label: str) -> str:
+def html_link(path: Path, base: Path, label: str, title: str | None = None) -> str:
     relative = quote(path.relative_to(base).as_posix(), safe="/")
-    return f'<a href="{html.escape(relative, quote=True)}">{html.escape(str(label))}</a>'
+    title_attribute = f' title="{html.escape(title, quote=True)}"' if title else ""
+    return f'<a href="{html.escape(relative, quote=True)}"{title_attribute}>{html.escape(str(label))}</a>'
 
 
 def load_passports(root: Path) -> list[tuple[Path, dict[str, Any]]]:
@@ -68,11 +69,7 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         and isinstance(data["geometry"].get("dimensions"), dict)
         for axis in data["geometry"]["dimensions"]
     })
-    columns = [
-        "Element", "Material type", "Source", "Damaged",
-        *(f"Dimension {axis}" for axis in dimension_axes),
-        "Weight", "Geometry", "Data", "Notes",
-    ]
+    columns = ["Element", "Material type", "Source", "Damaged", "Dimensions", "Weight", "Files", "Notes"]
     lines = [
         f"# {group.name}",
         "",
@@ -99,19 +96,26 @@ def group_readme(group: Path, records: list[tuple[Path, dict[str, Any]]]) -> str
         data_block = data.get("data") if isinstance(data.get("data"), dict) else {}
         data_folder = element / str(data_block.get("folder", "data"))
         geometry_file = geometry.get("file")
-        geometry_link = html_link(element / str(geometry_file), group, str(geometry_file)) if geometry_file else "—"
-        data_links = ", ".join(
-            html_link(data_folder / str(item), group, str(item)) for item in data_block.get("items", [])
+        file_links = []
+        if geometry_file:
+            file_links.append(html_link(
+                element / str(geometry_file), group, "Geometry", title=str(geometry_file)
+            ))
+        file_links.extend(
+            html_link(data_folder / str(item), group, f"Data {index}", title=str(item))
+            for index, item in enumerate(data_block.get("items", []), start=1)
+        )
+        dimensions_text = "; ".join(
+            f"{axis}: {markdown(dimensions.get(axis))}" for axis in dimension_axes
         ) or "—"
         values = [
             html_value(component_id),
             html_value(data.get("material_type")),
             html_value(data.get("source")),
             html_value(data.get("damaged")),
-            *(html_value(dimensions.get(axis)) for axis in dimension_axes),
+            html.escape(dimensions_text),
             html_value(geometry.get("weight")),
-            geometry_link,
-            data_links,
+            ", ".join(file_links) or "—",
             html_value(data.get("notes")),
         ]
         lines.extend([

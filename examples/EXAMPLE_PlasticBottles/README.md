@@ -14,12 +14,9 @@
       <th>Material type</th>
       <th>Source</th>
       <th>Damaged</th>
-      <th>Dimension x</th>
-      <th>Dimension y</th>
-      <th>Dimension z</th>
+      <th>Dimensions</th>
       <th>Weight</th>
-      <th>Geometry</th>
-      <th>Data</th>
+      <th>Files</th>
       <th width="45%">Notes</th>
     </tr>
   </thead>
@@ -29,12 +26,9 @@
       <td>plastic</td>
       <td>Vienna, Austria</td>
       <td>No</td>
-      <td>244.6</td>
-      <td>70.044</td>
-      <td>70.044</td>
+      <td>x: 244.6; y: 70.044; z: 70.044</td>
       <td>0.25</td>
-      <td><a href="BOTTLE_001_VIO/geometry.3dm">geometry.3dm</a></td>
-      <td><a href="BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg">PXL_20260615_082808730.jpg</a></td>
+      <td><a href="BOTTLE_001_VIO/geometry.3dm" title="geometry.3dm">Geometry</a>, <a href="BOTTLE_001_VIO/data/PXL_20260615_082808730.jpg" title="PXL_20260615_082808730.jpg">Data 1</a></td>
       <td width="45%">A small crack in the middle</td>
     </tr>
   </tbody>
